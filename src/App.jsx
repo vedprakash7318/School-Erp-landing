@@ -31,8 +31,8 @@ const SUPPORT_CONTACTS = [
   { label: 'Sales & Support Desk 2', number: '9793833451', raw: '919793833451' },
 ];
 
-const SCHOOL_APP_URL = (import.meta.env.VITE_SCHOOL_APP_URL || 'http://localhost:5174').replace(/\/+$/, '');
-const APP_DOWNLOAD_URL = (import.meta.env.VITE_APP_DOWNLOAD_URL || '').trim();
+const ENV_SCHOOL_APP_URL = (import.meta.env.VITE_SCHOOL_APP_URL || '').replace(/\/+$/, '');
+const ENV_APP_DOWNLOAD_URL = (import.meta.env.VITE_APP_DOWNLOAD_URL || '').trim();
 
 const FEATURES = [
   {
@@ -136,6 +136,11 @@ const App = () => {
     phones: ['9569403372', '9793833451'],
   });
   const [plansLoading, setPlansLoading] = useState(true);
+  const [appConfig, setAppConfig] = useState({
+    appDownloadUrl: ENV_APP_DOWNLOAD_URL,
+    schoolAppUrl: ENV_SCHOOL_APP_URL,
+    allowWebRedirect: false,
+  });
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [activeSection, setActiveSection] = useState('features');
   const [showBackToTop, setShowBackToTop] = useState(false);
@@ -192,11 +197,12 @@ const App = () => {
     }, 30);
   };
 
+  const effectiveDownloadUrl = (appConfig.appDownloadUrl || ENV_APP_DOWNLOAD_URL || '').trim();
+  const effectiveSchoolAppUrl = (appConfig.schoolAppUrl || ENV_SCHOOL_APP_URL || '').replace(/\/+$/, '');
+  const canWebRedirect = Boolean(appConfig.allowWebRedirect && effectiveSchoolAppUrl);
+
   useEffect(() => {
     fetchLandingData();
-    QRCode.toDataURL(SCHOOL_APP_URL, { width: 180, margin: 1 })
-      .then((url) => setAppQrDataUrl(url))
-      .catch(() => {});
 
     if (typeof window !== 'undefined') {
       let canonical = document.querySelector('link[rel="canonical"]');
@@ -242,6 +248,20 @@ const App = () => {
         setPlans(d.plans || []);
         if (d.stats) setPlatformStats(d.stats);
         if (d.support) setSupportInfo(d.support);
+        if (d.appConfig) {
+          const nextCfg = {
+            appDownloadUrl: d.appConfig.appDownloadUrl || ENV_APP_DOWNLOAD_URL,
+            schoolAppUrl: (d.appConfig.schoolAppUrl || ENV_SCHOOL_APP_URL || '').replace(/\/+$/, ''),
+            allowWebRedirect: Boolean(d.appConfig.allowWebRedirect),
+          };
+          setAppConfig(nextCfg);
+          const qrTarget = nextCfg.appDownloadUrl || (nextCfg.allowWebRedirect ? nextCfg.schoolAppUrl : '');
+          if (qrTarget) {
+            QRCode.toDataURL(qrTarget, { width: 180, margin: 1 })
+              .then((url) => setAppQrDataUrl(url))
+              .catch(() => {});
+          }
+        }
       }
     } catch (err) {
       try {
@@ -272,8 +292,8 @@ const App = () => {
   };
 
   const handleDownloadApp = () => {
-    if (APP_DOWNLOAD_URL) {
-      window.open(APP_DOWNLOAD_URL, '_blank', 'noopener,noreferrer');
+    if (effectiveDownloadUrl) {
+      window.open(effectiveDownloadUrl, '_blank', 'noopener,noreferrer');
     } else {
       setDownloadModalOpen(true);
     }
@@ -794,17 +814,19 @@ const App = () => {
                   className="inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs sm:text-sm shadow-md active:scale-95 transition-transform"
                 >
                   <Download className="w-4 h-4" />
-                  <span>{APP_DOWNLOAD_URL ? 'Download Android APK' : 'Download / Install App'}</span>
+                  <span>{effectiveDownloadUrl ? 'Download Android APK' : 'Download App'}</span>
                 </button>
-                <a
-                  href={SCHOOL_APP_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-white/10 hover:bg-white/20 border border-white/20 text-white font-bold text-xs sm:text-sm"
-                >
-                  <ExternalLink className="w-4 h-4" />
-                  <span>Open School Mobile App</span>
-                </a>
+                {canWebRedirect && (
+                  <a
+                    href={effectiveSchoolAppUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-white/10 hover:bg-white/20 border border-white/20 text-white font-bold text-xs sm:text-sm"
+                  >
+                    <ExternalLink className="w-4 h-4" />
+                    <span>Open Web Portal</span>
+                  </a>
+                )}
               </div>
             </div>
 
@@ -813,11 +835,11 @@ const App = () => {
                 <div className="bg-white text-slate-900 p-3.5 rounded-2xl text-center space-y-1.5 shadow-lg">
                   <img
                     src={appQrDataUrl}
-                    alt="Scan QR code to open EduCloud School ERP Mobile App"
+                    alt="Scan QR code to download EduCloud School ERP App"
                     className="w-28 h-28 sm:w-32 sm:h-32 mx-auto"
                   />
                   <span className="text-[10px] font-extrabold text-slate-700 block">
-                    Scan on Phone to Open App
+                    Scan to Get App on Phone
                   </span>
                 </div>
               )}
@@ -859,10 +881,6 @@ const App = () => {
 
                 <div className="bg-slate-50 border border-slate-200 rounded-2xl p-4 text-xs space-y-1.5">
                   <div className="flex justify-between gap-2">
-                    <span className="text-slate-500">School Code:</span>
-                    <strong className="font-mono text-slate-900">{trialResult.school.code}</strong>
-                  </div>
-                  <div className="flex justify-between gap-2">
                     <span className="text-slate-500">Admin Login Email:</span>
                     <strong className="font-mono text-slate-900 truncate">{trialResult.credentials.email}</strong>
                   </div>
@@ -873,33 +891,46 @@ const App = () => {
                 </div>
 
                 <div className="space-y-2">
-                  <a
-                    href={`${SCHOOL_APP_URL}${trialResult.links.loginPath}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs flex items-center justify-center gap-2"
+                  <button
+                    type="button"
+                    onClick={handleDownloadApp}
+                    className="w-full py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs flex items-center justify-center gap-2 shadow-sm active:scale-95 transition-transform"
                   >
-                    <span>Open School Admin App Login</span>
-                    <ExternalLink className="w-3.5 h-3.5" />
-                  </a>
-                  <div className="grid grid-cols-2 gap-2 text-[11px]">
-                    <a
-                      href={`${SCHOOL_APP_URL}${trialResult.links.admissionPath}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-center"
-                    >
-                      Public Admission Link
-                    </a>
-                    <a
-                      href={`${SCHOOL_APP_URL}${trialResult.links.joinStaffPath}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-center"
-                    >
-                      Public Staff Join Link
-                    </a>
-                  </div>
+                    <Download className="w-4 h-4" />
+                    <span>Download EduCloud School ERP App</span>
+                  </button>
+
+                  {canWebRedirect && (
+                    <>
+                      <a
+                        href={`${effectiveSchoolAppUrl}${trialResult.links.loginPath}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs flex items-center justify-center gap-2"
+                      >
+                        <span>Open Web Admin Login</span>
+                        <ExternalLink className="w-3.5 h-3.5" />
+                      </a>
+                      <div className="grid grid-cols-2 gap-2 text-[11px]">
+                        <a
+                          href={`${effectiveSchoolAppUrl}${trialResult.links.admissionPath}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="py-2 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-center"
+                        >
+                          Public Admission Link
+                        </a>
+                        <a
+                          href={`${effectiveSchoolAppUrl}${trialResult.links.joinStaffPath}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="py-2 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-center"
+                        >
+                          Public Staff Join Link
+                        </a>
+                      </div>
+                    </>
+                  )}
                 </div>
               </div>
             ) : (
@@ -1322,32 +1353,52 @@ const App = () => {
               )}
 
               <div className="bg-emerald-50 border border-emerald-200 rounded-2xl p-3 space-y-1 text-emerald-950">
-                <strong className="block text-xs">How to Install on Android Phone:</strong>
+                <strong className="block text-xs">EduCloud School ERP App Download:</strong>
                 <p className="text-[11px]">
-                  1. Tap <strong>Open School Mobile App</strong> below in Chrome.
-                  <br />
-                  2. Tap Chrome menu (⋮) → <strong>Add to Home screen / Install App</strong>.
+                  {effectiveDownloadUrl
+                    ? 'Tap Download Android App below to get the installer directly.'
+                    : 'Direct Android APK link abhi WhatsApp / Call par instantly mil jayega, aur install karne ke baad apni email & password se login karein.'}
                 </p>
               </div>
 
               <div className="space-y-2 pb-2 sm:pb-0">
-                <a
-                  href={SCHOOL_APP_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold flex items-center justify-center gap-2"
-                >
-                  <ExternalLink className="w-4 h-4" />
-                  <span>Open School Mobile App</span>
-                </a>
+                {effectiveDownloadUrl && (
+                  <a
+                    href={effectiveDownloadUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold flex items-center justify-center gap-2"
+                  >
+                    <Download className="w-4 h-4" />
+                    <span>Download Android APK Now</span>
+                  </a>
+                )}
+                {canWebRedirect && (
+                  <a
+                    href={effectiveSchoolAppUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="w-full py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-extrabold flex items-center justify-center gap-2"
+                  >
+                    <ExternalLink className="w-4 h-4" />
+                    <span>Open Web Portal</span>
+                  </a>
+                )}
                 <a
                   href="https://wa.me/919569403372?text=Hello%2C%20please%20send%20the%20EduCloud%20School%20ERP%20Android%20APK%20link."
                   target="_blank"
                   rel="noopener noreferrer"
+                  className="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold flex items-center justify-center gap-2"
+                >
+                  <MessageCircle className="w-4 h-4" />
+                  <span>Get App APK on WhatsApp (9569403372)</span>
+                </a>
+                <a
+                  href="tel:+919793833451"
                   className="w-full py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold flex items-center justify-center gap-2"
                 >
-                  <MessageCircle className="w-4 h-4 text-emerald-600" />
-                  <span>Request Direct APK on WhatsApp (9569403372)</span>
+                  <Phone className="w-4 h-4 text-slate-700" />
+                  <span>Call Support: 9793833451 (9 AM – 7 PM)</span>
                 </a>
               </div>
             </div>
