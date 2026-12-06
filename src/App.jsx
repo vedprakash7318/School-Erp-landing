@@ -16,7 +16,6 @@ import {
   MessageCircle,
   Clock,
   ArrowRight,
-  ExternalLink,
   X,
   GraduationCap,
   Send,
@@ -31,7 +30,6 @@ const SUPPORT_CONTACTS = [
   { label: 'Sales & Support Desk 2', number: '9793833451', raw: '919793833451' },
 ];
 
-const ENV_SCHOOL_APP_URL = (import.meta.env.VITE_SCHOOL_APP_URL || '').replace(/\/+$/, '');
 const ENV_APP_DOWNLOAD_URL = (import.meta.env.VITE_APP_DOWNLOAD_URL || '').trim();
 
 const FEATURES = [
@@ -138,8 +136,6 @@ const App = () => {
   const [plansLoading, setPlansLoading] = useState(true);
   const [appConfig, setAppConfig] = useState({
     appDownloadUrl: ENV_APP_DOWNLOAD_URL,
-    schoolAppUrl: ENV_SCHOOL_APP_URL,
-    allowWebRedirect: false,
   });
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [activeSection, setActiveSection] = useState('features');
@@ -198,8 +194,6 @@ const App = () => {
   };
 
   const effectiveDownloadUrl = (appConfig.appDownloadUrl || ENV_APP_DOWNLOAD_URL || '').trim();
-  const effectiveSchoolAppUrl = (appConfig.schoolAppUrl || ENV_SCHOOL_APP_URL || '').replace(/\/+$/, '');
-  const canWebRedirect = Boolean(appConfig.allowWebRedirect && effectiveSchoolAppUrl);
 
   useEffect(() => {
     fetchLandingData();
@@ -249,15 +243,10 @@ const App = () => {
         if (d.stats) setPlatformStats(d.stats);
         if (d.support) setSupportInfo(d.support);
         if (d.appConfig) {
-          const nextCfg = {
-            appDownloadUrl: d.appConfig.appDownloadUrl || ENV_APP_DOWNLOAD_URL,
-            schoolAppUrl: (d.appConfig.schoolAppUrl || ENV_SCHOOL_APP_URL || '').replace(/\/+$/, ''),
-            allowWebRedirect: Boolean(d.appConfig.allowWebRedirect),
-          };
-          setAppConfig(nextCfg);
-          const qrTarget = nextCfg.appDownloadUrl || (nextCfg.allowWebRedirect ? nextCfg.schoolAppUrl : '');
-          if (qrTarget) {
-            QRCode.toDataURL(qrTarget, { width: 180, margin: 1 })
+          const nextUrl = (d.appConfig.appDownloadUrl || ENV_APP_DOWNLOAD_URL || '').trim();
+          setAppConfig({ appDownloadUrl: nextUrl });
+          if (nextUrl) {
+            QRCode.toDataURL(nextUrl, { width: 180, margin: 1 })
               .then((url) => setAppQrDataUrl(url))
               .catch(() => {});
           }
@@ -814,19 +803,8 @@ const App = () => {
                   className="inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs sm:text-sm shadow-md active:scale-95 transition-transform"
                 >
                   <Download className="w-4 h-4" />
-                  <span>{effectiveDownloadUrl ? 'Download Android APK' : 'Download App'}</span>
+                  <span>{effectiveDownloadUrl ? 'Download Android App' : 'Download App'}</span>
                 </button>
-                {canWebRedirect && (
-                  <a
-                    href={effectiveSchoolAppUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-white/10 hover:bg-white/20 border border-white/20 text-white font-bold text-xs sm:text-sm"
-                  >
-                    <ExternalLink className="w-4 h-4" />
-                    <span>Open Web Portal</span>
-                  </a>
-                )}
               </div>
             </div>
 
@@ -839,7 +817,7 @@ const App = () => {
                     className="w-28 h-28 sm:w-32 sm:h-32 mx-auto"
                   />
                   <span className="text-[10px] font-extrabold text-slate-700 block">
-                    Scan to Get App on Phone
+                    Scan to Download App
                   </span>
                 </div>
               )}
@@ -890,48 +868,18 @@ const App = () => {
                   </div>
                 </div>
 
-                <div className="space-y-2">
-                  <button
-                    type="button"
-                    onClick={handleDownloadApp}
-                    className="w-full py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs flex items-center justify-center gap-2 shadow-sm active:scale-95 transition-transform"
-                  >
-                    <Download className="w-4 h-4" />
-                    <span>Download EduCloud School ERP App</span>
-                  </button>
+                <p className="text-[11px] font-semibold text-slate-600 bg-amber-50 border border-amber-200 rounded-xl p-3">
+                  Ab niche diye gaye button se <strong>EduCloud School ERP App</strong> download karein aur isi Email &amp; Password se login karein.
+                </p>
 
-                  {canWebRedirect && (
-                    <>
-                      <a
-                        href={`${effectiveSchoolAppUrl}${trialResult.links.loginPath}`}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs flex items-center justify-center gap-2"
-                      >
-                        <span>Open Web Admin Login</span>
-                        <ExternalLink className="w-3.5 h-3.5" />
-                      </a>
-                      <div className="grid grid-cols-2 gap-2 text-[11px]">
-                        <a
-                          href={`${effectiveSchoolAppUrl}${trialResult.links.admissionPath}`}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="py-2 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-center"
-                        >
-                          Public Admission Link
-                        </a>
-                        <a
-                          href={`${effectiveSchoolAppUrl}${trialResult.links.joinStaffPath}`}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="py-2 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-center"
-                        >
-                          Public Staff Join Link
-                        </a>
-                      </div>
-                    </>
-                  )}
-                </div>
+                <button
+                  type="button"
+                  onClick={handleDownloadApp}
+                  className="w-full py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs flex items-center justify-center gap-2 shadow-sm active:scale-95 transition-transform"
+                >
+                  <Download className="w-4 h-4" />
+                  <span>Download App &amp; Login</span>
+                </button>
               </div>
             ) : (
               <form onSubmit={handleTrialSubmit} className="space-y-3 text-xs">
@@ -1370,18 +1318,7 @@ const App = () => {
                     className="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold flex items-center justify-center gap-2"
                   >
                     <Download className="w-4 h-4" />
-                    <span>Download Android APK Now</span>
-                  </a>
-                )}
-                {canWebRedirect && (
-                  <a
-                    href={effectiveSchoolAppUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="w-full py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-extrabold flex items-center justify-center gap-2"
-                  >
-                    <ExternalLink className="w-4 h-4" />
-                    <span>Open Web Portal</span>
+                    <span>Download Android App Now</span>
                   </a>
                 )}
                 <a
