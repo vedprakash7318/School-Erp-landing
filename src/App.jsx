@@ -724,10 +724,6 @@ const App = () => {
                           </div>
                         </div>
                         <p className="text-xs text-emerald-100/90 leading-relaxed">{p.description}</p>
-                        <div className="flex flex-wrap gap-2 pt-1 text-[11px] font-semibold text-emerald-200">
-                          <span className="bg-white/10 px-2.5 py-1 rounded-lg">Up to {p.maxStudents} Students</span>
-                          <span className="bg-white/10 px-2.5 py-1 rounded-lg">Up to {p.maxStaff} Staff</span>
-                        </div>
                       </div>
                       <button
                         type="button"
@@ -758,14 +754,6 @@ const App = () => {
                           </div>
                         </div>
                         <p className="text-xs text-slate-600 leading-relaxed">{p.description}</p>
-                        <div className="flex flex-wrap gap-2 pt-1 text-[11px] font-semibold text-slate-600">
-                          <span className="bg-white px-2.5 py-1 rounded-lg border border-slate-200">
-                            Up to {p.maxStudents} Students
-                          </span>
-                          <span className="bg-white px-2.5 py-1 rounded-lg border border-slate-200">
-                            Up to {p.maxStaff} Staff
-                          </span>
-                        </div>
                       </div>
                       <button
                         type="button"
