@@ -1,0 +1,16 @@
+{
+  "name": "EduCloud School ERP",
+  "short_name": "EduCloud ERP",
+  "description": "Cloud School ERP Software with GPS Staff Attendance, Prorated Fee Ledger, Auto UPI QR Receipts & Online Admissions.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f8fafc",
+  "theme_color": "#059669",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

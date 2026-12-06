@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1200" y2="630" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#022c22"/>
+      <stop offset="55%" stop-color="#115e59"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="630" fill="url(#bg)"/>
+  <rect x="72" y="72" width="230" height="40" rx="20" fill="#10b981" fill-opacity="0.2" stroke="#34d399" stroke-opacity="0.5"/>
+  <text x="92" y="98" fill="#a7f3d0" font-family="Arial, sans-serif" font-size="18" font-weight="700">7-DAY FREE TRIAL</text>
+  <text x="72" y="195" fill="#ffffff" font-family="Arial, sans-serif" font-size="58" font-weight="900">EduCloud School ERP</text>
+  <text x="72" y="260" fill="#6ee7b7" font-family="Arial, sans-serif" font-size="36" font-weight="800">GPS Staff Attendance • Auto UPI QR Fees</text>
+  <text x="72" y="330" fill="#e2e8f0" font-family="Arial, sans-serif" font-size="24">Online Admission • Principal &amp; Teacher Portals • Digital Receipts</text>
+  <rect x="72" y="420" width="1056" height="120" rx="24" fill="#ffffff" fill-opacity="0.08" stroke="#ffffff" stroke-opacity="0.16"/>
+  <text x="108" y="472" fill="#a7f3d0" font-family="Arial, sans-serif" font-size="20" font-weight="700">Sales &amp; Demo Support (9:00 AM – 7:00 PM Everyday)</text>
+  <text x="108" y="514" fill="#ffffff" font-family="monospace" font-size="30" font-weight="800">+91 9569403372   |   +91 9793833451</text>
+</svg>
